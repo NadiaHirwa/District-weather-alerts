@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>District Weather Alerts for Rwanda</title><style>
+body { font-family: Arial, Helvetica, sans-serif; color: #1f2328; margin: 0; background: #f6f8fa; }
+header { background: #0b3d7a; color: white; padding: 28px 40px; }
+header h1 { margin: 0 0 6px 0; font-size: 28px; }
+header p { margin: 0; color: #cfe0f5; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 40px 40px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.tile { background: white; border-radius: 10px; padding: 16px 18px; border: 1px solid #e5e7eb; }
+.tile .label { color: #6b7280; font-size: 13px; }
+.tile .value { font-size: 30px; font-weight: bold; margin: 4px 0; }
+.tile .note { color: #6b7280; font-size: 13px; }
+.tile.risk .value { color: #b42318; }
+section { background: white; border-radius: 10px; padding: 20px 24px; border: 1px solid #e5e7eb; margin-bottom: 24px; }
+h2 { margin-top: 0; font-size: 20px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+img { max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; background: #e8f1fc; padding: 8px; }
+td { padding: 7px 8px; border-bottom: 1px solid #eef0f2; }
+td.num, th.num { text-align: right; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; margin-right: 4px; }
+.tag.rain { background: #e8f1fc; color: #0b3d7a; }
+.tag.wind { background: #fdeee4; color: #9a3d08; }
+footer { color: #6b7280; font-size: 13px; text-align: center; padding: 10px 0 30px; }
+@media (max-width: 800px) { .tiles, .grid2 { grid-template-columns: 1fr 1fr; } main, header { padding-left: 16px; padding-right: 16px; } }
+</style></head>
+<body>
+<header><h1>District Weather Alerts for Rwanda</h1>
+<p>Which districts should expect heavy rain or strong wind in the next 3 days?
+Updated every morning at 06:00. Last forecast: Saturday 05 December 2026, 00:31 (Kigali time).</p></header>
+<main>
+<div class="tiles"><div class='tile'><div class='label'>Districts at risk</div><div class='value'>0 / 30</div><div class='note'>in the next 3 days</div></div><div class='tile'><div class='label'>Most rain in one day</div><div class='value'>22 mm</div><div class='note'>Ngoma, Mon 07 Dec</div></div><div class='tile'><div class='label'>Strongest gust</div><div class='value'>42 km/h</div><div class='note'>Karongi, Sun 06 Dec</div></div><div class='tile'><div class='label'>Wettest province</div><div class='value'>Western</div><div class='note'>6.8 mm a day on average</div></div></div>
+<section><h2>Districts at risk</h2>
+<p style="color:#6b7280">At risk = rain of 30 mm or more in a day,
+or wind gusts of 50 km/h or more.</p><p>✅ No district is expected to reach the alert limits.</p></section>
+<section><h2>Map of expected rain</h2><img src='figures/rain-map.png' alt='Map of expected rain'></section>
+<section class="grid2">
+<div><h2>Districts at risk per day</h2><img src='figures/districts-at-risk-per-day.png' alt='Districts at risk per day'></div>
+<div><h2>Rain per province</h2><img src='figures/rain-by-province.png' alt='Rain per province'></div>
+</section>
+<section class="grid2">
+<div><h2>7-day rain per district</h2><img src='figures/rain-7-days.png' alt='7-day rain per district'></div>
+<div><h2>Temperatures tomorrow</h2><img src='figures/temperature-range.png' alt='Temperatures tomorrow'></div>
+</section>
+<section><h2>Rain in every district (mm)</h2><table><tr><th>Province</th><th>District</th><th class='num'>Sat 05 Dec</th><th class='num'>Sun 06 Dec</th><th class='num'>Mon 07 Dec</th></tr><tr><td>Eastern</td><td>Bugesera</td><td class='num' style=''>1.6</td><td class='num' style=''>4.0</td><td class='num' style=''>4.7</td></tr><tr><td>Eastern</td><td>Gatsibo</td><td class='num' style=''>0.9</td><td class='num' style=''>2.5</td><td class='num' style=''>2.5</td></tr><tr><td>Eastern</td><td>Kayonza</td><td class='num' style=''>1.7</td><td class='num' style=''>4.1</td><td class='num' style=''>5.7</td></tr><tr><td>Eastern</td><td>Kirehe</td><td class='num' style=''>2.9</td><td class='num' style=''>2.1</td><td class='num' style=''>7.7</td></tr><tr><td>Eastern</td><td>Ngoma</td><td class='num' style=''>11.7</td><td class='num' style=''>6.9</td><td class='num' style=''>21.7</td></tr><tr><td>Eastern</td><td>Nyagatare</td><td class='num' style=''>2.4</td><td class='num' style=''>1.6</td><td class='num' style=''>3.6</td></tr><tr><td>Eastern</td><td>Rwamagana</td><td class='num' style=''>9.3</td><td class='num' style=''>2.9</td><td class='num' style=''>7.0</td></tr><tr><td>Kigali City</td><td>Gasabo</td><td class='num' style=''>4.4</td><td class='num' style=''>4.9</td><td class='num' style=''>5.6</td></tr><tr><td>Kigali City</td><td>Kicukiro</td><td class='num' style=''>2.7</td><td class='num' style=''>2.1</td><td class='num' style=''>4.6</td></tr><tr><td>Kigali City</td><td>Nyarugenge</td><td class='num' style=''>2.2</td><td class='num' style=''>3.6</td><td class='num' style=''>3.1</td></tr><tr><td>Northern</td><td>Burera</td><td class='num' style=''>7.2</td><td class='num' style=''>2.2</td><td class='num' style=''>2.9</td></tr><tr><td>Northern</td><td>Gakenke</td><td class='num' style=''>9.0</td><td class='num' style=''>5.4</td><td class='num' style=''>4.1</td></tr><tr><td>Northern</td><td>Gicumbi</td><td class='num' style=''>4.5</td><td class='num' style=''>2.4</td><td class='num' style=''>3.2</td></tr><tr><td>Northern</td><td>Musanze</td><td class='num' style=''>5.4</td><td class='num' style=''>4.3</td><td class='num' style=''>3.7</td></tr><tr><td>Northern</td><td>Rulindo</td><td class='num' style=''>4.7</td><td class='num' style=''>5.7</td><td class='num' style=''>6.1</td></tr><tr><td>Southern</td><td>Gisagara</td><td class='num' style=''>1.4</td><td class='num' style=''>4.6</td><td class='num' style=''>3.0</td></tr><tr><td>Southern</td><td>Huye</td><td class='num' style=''>3.8</td><td class='num' style=''>4.0</td><td class='num' style=''>2.5</td></tr><tr><td>Southern</td><td>Kamonyi</td><td class='num' style=''>1.8</td><td class='num' style=''>3.6</td><td class='num' style=''>4.0</td></tr><tr><td>Southern</td><td>Muhanga</td><td class='num' style=''>4.2</td><td class='num' style=''>4.2</td><td class='num' style=''>3.8</td></tr><tr><td>Southern</td><td>Nyamagabe</td><td class='num' style=''>3.5</td><td class='num' style=''>4.0</td><td class='num' style=''>6.2</td></tr><tr><td>Southern</td><td>Nyanza</td><td class='num' style=''>0.7</td><td class='num' style=''>2.7</td><td class='num' style=''>2.4</td></tr><tr><td>Southern</td><td>Nyaruguru</td><td class='num' style=''>2.4</td><td class='num' style=''>2.5</td><td class='num' style=''>2.2</td></tr><tr><td>Southern</td><td>Ruhango</td><td class='num' style=''>0.9</td><td class='num' style=''>3.8</td><td class='num' style=''>4.9</td></tr><tr><td>Western</td><td>Karongi</td><td class='num' style=''>2.4</td><td class='num' style=''>2.8</td><td class='num' style=''>3.9</td></tr><tr><td>Western</td><td>Ngororero</td><td class='num' style=''>2.8</td><td class='num' style=''>7.9</td><td class='num' style=''>2.1</td></tr><tr><td>Western</td><td>Nyabihu</td><td class='num' style=''>1.4</td><td class='num' style=''>3.8</td><td class='num' style=''>3.8</td></tr><tr><td>Western</td><td>Nyamasheke</td><td class='num' style=''>4.3</td><td class='num' style=''>9.6</td><td class='num' style=''>13.6</td></tr><tr><td>Western</td><td>Rubavu</td><td class='num' style=''>5.9</td><td class='num' style=''>11.7</td><td class='num' style=''>4.6</td></tr><tr><td>Western</td><td>Rusizi</td><td class='num' style=''>9.2</td><td class='num' style=''>13.1</td><td class='num' style=''>14.5</td></tr><tr><td>Western</td><td>Rutsiro</td><td class='num' style=''>8.7</td><td class='num' style=''>12.1</td><td class='num' style=''>5.3</td></tr></table></section>
+</main>
+<footer>Weather data by <a href="https://open-meteo.com">Open-Meteo.com</a> (CC BY 4.0) ·
+District boundaries: <a href="https://www.geoboundaries.org">geoBoundaries</a> ·
+Official forecast: <a href="https://www.meteorwanda.gov.rw">Meteo Rwanda</a><br>
+Group 8, Big Data Analytics with Python, AIMS Rwanda ·
+<a href="https://github.com/NadiaHirwa/District-weather-alerts">Source code</a></footer>
+</body></html>
