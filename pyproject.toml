@@ -38,7 +38,7 @@ dependencies = [
 [project.optional-dependencies]
 test = ["pytest>=8"]
 docs = [
-	"docutils==0.17.1", # pinned to docutils==0.17.1 due to https://github.com/worldbank/template/issues/60
+	"docutils==0.23.1", # pinned to docutils==0.23.1 due to https://github.com/worldbank/template/issues/60
 	"jupyter-book>=1,<2",
 ]
 
