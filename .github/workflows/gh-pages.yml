@@ -1,8 +1,9 @@
 name: Publish to GitHub Pages
+# Builds the template's documentation website (Jupyter Book). It only runs when you press
+# "Run workflow". Careful: GitHub Pages shows ONE site, and our daily workflow already publishes
+# the weather dashboard there. Running this replaces the dashboard until the next morning's run.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 jobs:
   build-book:

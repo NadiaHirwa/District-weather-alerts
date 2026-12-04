@@ -1,0 +1,106 @@
+"""Write the daily email (list of districts at risk) and send it with Gmail."""
+
+import logging
+import smtplib
+from email.message import EmailMessage
+
+log = logging.getLogger(__name__)
+
+
+def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None):
+    """An email with a short table of the district-days at risk, sorted by date and rain."""
+    n_districts = at_risk["district"].nunique()
+    if n_districts:
+        subject = f"Weather alert {run_time:%d %b %Y}: {n_districts} district(s) at risk in the next {days_ahead} days"
+    else:
+        subject = f"Weather alert {run_time:%d %b %Y}: no district at risk in the next {days_ahead} days"
+
+    rule = (f"At risk = rain of {limits['heavy_rain_mm']} mm or more in a day, "
+            f"or wind gusts of {limits['strong_gust_kmh']} km/h or more.")
+
+    # plain text version (for email apps that do not show HTML)
+    lines = [subject, "", rule, ""]
+    for _, r in at_risk.iterrows():
+        lines.append(f"{r.forecast_date:%a %d %b}  {r.district} ({r.province}): "
+                     f"{r.rain_mm:.0f} mm, chance {r.rain_chance_pct:.0f}%, gusts {r.gust_max_kmh:.0f} km/h")
+    lines += ["", "Weather data by Open-Meteo.com (CC BY 4.0)."]
+
+    # HTML version: a simple table
+    rows = "".join(
+        f"<tr><td>{r.forecast_date:%a %d %b}</td><td><b>{r.district}</b></td><td>{r.province}</td>"
+        f"<td style='text-align:right'>{r.rain_mm:.0f}</td><td style='text-align:right'>{r.rain_chance_pct:.0f}%</td>"
+        f"<td style='text-align:right'>{r.gust_max_kmh:.0f}</td>"
+        f"<td>{'🌧 heavy rain ' if r.heavy_rain else ''}{'💨 strong wind' if r.strong_gust else ''}</td></tr>"
+        for _, r in at_risk.iterrows()
+    )
+    if rows:
+        table_html = (
+            "<table cellpadding='6' style='border-collapse:collapse;font-family:Arial;font-size:14px'>"
+            "<tr style='background:#e8f1fc'><th align='left'>Day</th><th align='left'>District</th>"
+            "<th align='left'>Province</th><th>Rain (mm)</th><th>Chance</th><th>Gusts (km/h)</th>"
+            f"<th align='left'>Why</th></tr>{rows}</table>"
+        )
+    else:
+        table_html = "<p>✅ No district is expected to reach the alert limits.</p>"
+    html = (
+        f"<div style='font-family:Arial;color:#1f2328'><h2 style='margin-bottom:4px'>{subject}</h2>"
+        f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{table_html}"
+        f"<p style='color:#6b7280;font-size:12px'>Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time). "
+        "Weather data by Open-Meteo.com (CC BY 4.0). The map of expected rain is attached.</p></div>"
+    )
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = sender
+    msg["To"] = receivers
+    msg.set_content("\n".join(lines))
+    msg.add_alternative(html, subtype="html")
+    if map_path is not None and map_path.exists():
+        msg.add_attachment(map_path.read_bytes(), maintype="image", subtype="png", filename=map_path.name)
+    return msg
+
+
+def build_failure_email(error, run_time, sender, receivers):
+    """A short email saying that today's forecast could not be made, and why."""
+    msg = EmailMessage()
+    msg["Subject"] = f"Weather alert {run_time:%d %b %Y}: today's forecast could NOT be made"
+    msg["From"] = sender
+    msg["To"] = receivers
+    msg.set_content(
+        f"The district weather script ran at {run_time:%H:%M} (Kigali time) but stopped:\n\n"
+        f"    {error}\n\n"
+        "No alert list could be made today. Please check the official forecast at "
+        "https://www.meteorwanda.gov.rw and the run log (outputs/logs/runs.log)."
+    )
+    return msg
+
+
+def login_and_send(server, msg, password):
+    server.login(msg["From"], password)
+    server.send_message(msg)
+
+
+def send_email(msg, password, host, port):
+    """Send through Gmail. The password is a Gmail APP password, kept in .env.
+    Tries the secure port (465) first; some networks block it, so then tries port 587.
+    Problems become a RuntimeError with a clear message."""
+    try:
+        with smtplib.SMTP_SSL(host, port, timeout=60) as server:
+            login_and_send(server, msg, password)
+        return
+    except smtplib.SMTPAuthenticationError:
+        raise RuntimeError("Gmail refused the login. Use a Gmail APP password (16 letters), "
+                           "not your normal password, and check EMAIL_FROM.") from None
+    except (smtplib.SMTPException, OSError) as error:
+        log.warning("Sending on port %d did not work (%s); trying port 587", port, error)
+
+    try:
+        with smtplib.SMTP(host, 587, timeout=60) as server:
+            server.starttls()                     # switch to an encrypted connection
+            login_and_send(server, msg, password)
+    except smtplib.SMTPAuthenticationError:
+        raise RuntimeError("Gmail refused the login. Use a Gmail APP password (16 letters), "
+                           "not your normal password, and check EMAIL_FROM.") from None
+    except (smtplib.SMTPException, OSError) as error:
+        raise RuntimeError(f"Could not send the email on port {port} or 587 ({error}). "
+                           "This network may block email; try another network.") from None

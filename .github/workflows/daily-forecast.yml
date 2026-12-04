@@ -1,0 +1,68 @@
+name: Daily district weather alerts
+
+on:
+  schedule:
+    - cron: "0 4 * * *"    # 04:00 UTC = 06:00 in Kigali, every day
+  workflow_dispatch:        # adds a "Run workflow" button to run it by hand
+    inputs:
+      force:
+        description: "Run even if a forecast was saved less than 6 hours ago"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write           # allows the workflow to save the new forecast in the repository
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install the project
+        run: pip install -r requirements.txt && pip install -e .
+
+      - name: Check the code (tests)
+        run: pytest -q
+
+      - name: Download the forecast, flag districts, send the email
+        env:
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+        run: python -m district_weather ${{ inputs.force && '--force' || '' }}
+
+      - name: Save today's forecast and the run log in the repository
+        if: always()              # save the log even when the run failed, so we can see why
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs data
+          git diff --staged --quiet || git commit -m "Daily forecast $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash && git push || echo "Could not push today; the next run will save it."
+
+      - name: Prepare the dashboard for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: outputs/site
+
+  publish-dashboard:          # puts outputs/site online at https://nadiahirwa.github.io/District-weather-alerts/
+    needs: forecast
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4

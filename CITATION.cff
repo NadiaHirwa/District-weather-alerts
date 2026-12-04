@@ -1,11 +1,20 @@
 cff-version: 1.2.0
-message: "Country borders or names do not necessarily reflect the World Bank Group’s official position. All maps are for illustrative purposes and do not imply the expression of any opinion on the part of the World Bank, concerning the legal status of any country or territory or concerning the delimitation of frontiers or boundaries."
-title: "World Bank Data Lab Project Template"
+message: "If you use this project, please cite it as below."
+title: "District Weather Alerts for Rwanda"
+abstract: "A daily script that downloads the 7-day Open-Meteo forecast for Rwanda's 30 districts, flags heavy rain and strong gusts, keeps every forecast in Parquet, and emails the districts at risk."
 authors:
-  - affiliation: World Bank
-    family-names: Stefanini Vicente
-    given-names: Gabriel
-    orcid: https://orcid.org/0000-0001-6530-3780
+  - name: "Sara Elshafie Ahmed"
+  - name: "Brigitte Uwingeneye"
+  - name: "Gloria Yeboah"
+  - name: "Calvin Kiiza"
+  - name: "Nadia Iradukunda Hirwa"
+  - name: "Aiyelabegan Abdulraheem Kehinde"
+version: 1.0.0
+date-released: 2026-12-05
 keywords:
-  - Open Science
-repository-code: https://github.com/worldbank/template/tree/main
+  - Rwanda
+  - weather
+  - early warning
+  - Open-Meteo
+license: MIT
+repository-code: "https://github.com/NadiaHirwa/District-weather-alerts"

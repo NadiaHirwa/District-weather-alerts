@@ -93,3 +93,9 @@ _build/
 
 # setuptools-scm/
 src/*/_version.py
+
+# Python virtual environment
+.venv/
+
+# pytest
+.pytest_cache/
