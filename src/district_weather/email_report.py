@@ -7,6 +7,16 @@ from email.message import EmailMessage
 log = logging.getLogger(__name__)
 
 
+def why(row):
+    """Why a district-day is at risk, in words: 'heavy rain', 'strong wind' or both."""
+    reasons = []
+    if row.heavy_rain:
+        reasons.append("heavy rain")
+    if row.strong_gust:
+        reasons.append("strong wind")
+    return ", ".join(reasons)
+
+
 def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None):
     """An email with a short table of the district-days at risk, sorted by date and rain."""
     n_districts = at_risk["district"].nunique()
@@ -30,7 +40,7 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
         f"<tr><td>{r.forecast_date:%a %d %b}</td><td><b>{r.district}</b></td><td>{r.province}</td>"
         f"<td style='text-align:right'>{r.rain_mm:.0f}</td><td style='text-align:right'>{r.rain_chance_pct:.0f}%</td>"
         f"<td style='text-align:right'>{r.gust_max_kmh:.0f}</td>"
-        f"<td>{'🌧 heavy rain ' if r.heavy_rain else ''}{'💨 strong wind' if r.strong_gust else ''}</td></tr>"
+        f"<td>{why(r)}</td></tr>"
         for _, r in at_risk.iterrows()
     )
     if rows:
@@ -41,7 +51,7 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
             f"<th align='left'>Why</th></tr>{rows}</table>"
         )
     else:
-        table_html = "<p>✅ No district is expected to reach the alert limits.</p>"
+        table_html = "<p><b>No district is expected to reach the alert limits.</b></p>"
     html = (
         f"<div style='font-family:Arial;color:#1f2328'><h2 style='margin-bottom:4px'>{subject}</h2>"
         f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{table_html}"
