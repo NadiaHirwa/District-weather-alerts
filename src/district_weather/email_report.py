@@ -34,6 +34,14 @@ def key_numbers(table, days_ahead):
     ]
 
 
+def wettest_days(table, days_ahead, how_many=5):
+    """The district-days with the most rain in the next days, most rain first.
+    Shown when no district is at risk, so the officer still sees who is closest to the limit."""
+    first_days = sorted(table["forecast_date"].unique())[:days_ahead]
+    soon = table[table["forecast_date"].isin(first_days)]
+    return soon.sort_values("rain_mm", ascending=False).head(how_many)
+
+
 def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None, table=None):
     """An email with a short table of the district-days at risk, sorted by date and rain.
     If `table` (today's full forecast) is given, the email also gives three key numbers."""
@@ -51,10 +59,11 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
     lines = [subject, "", rule, ""]
     if facts:
         lines += [f"- {fact}" for fact in facts] + [""]
+    if at_risk.empty:
+        lines.append("No district is expected to reach the alert limits.")
     for _, r in at_risk.iterrows():
         lines.append(f"{r.forecast_date:%a %d %b}  {r.district} ({r.province}): "
                      f"{r.rain_mm:.0f} mm, chance {r.rain_chance_pct:.0f}%, gusts {r.gust_max_kmh:.0f} km/h")
-    lines += ["", "Weather data by Open-Meteo.com (CC BY 4.0)."]
 
     # HTML version: a simple table
     rows = "".join(
@@ -73,6 +82,16 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
         )
     else:
         table_html = "<p><b>No district is expected to reach the alert limits.</b></p>"
+        if table is not None:
+            closest = wettest_days(table, days_ahead)
+            items = "".join(f"<li>{r.forecast_date:%a %d %b}: {r.district} ({r.province}), "
+                            f"{r.rain_mm:.0f} mm, chance {r.rain_chance_pct:.0f}%</li>"
+                            for _, r in closest.iterrows())
+            table_html += (f"<p style='margin-bottom:4px'>Closest to the heavy-rain limit "
+                           f"({limits['heavy_rain_mm']} mm):</p><ul style='margin-top:0'>{items}</ul>")
+            lines += ["", f"Closest to the heavy-rain limit ({limits['heavy_rain_mm']} mm):"]
+            lines += [f"  {r.forecast_date:%a %d %b}  {r.district} ({r.province}): {r.rain_mm:.0f} mm"
+                      for _, r in closest.iterrows()]
     facts_html = ""
     if facts:
         items = "".join(f"<li>{fact}</li>" for fact in facts)
@@ -88,6 +107,8 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
     msg["Subject"] = subject
     msg["From"] = sender
     msg["To"] = receivers
+    lines += ["", f"Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time).",
+              "Weather data by Open-Meteo.com (CC BY 4.0)."]
     msg.set_content("\n".join(lines))
     msg.add_alternative(html, subtype="html")
     if map_path is not None and map_path.exists():
