@@ -6,7 +6,7 @@ It downloads the 7-day weather forecast for all 30 districts of Rwanda in **one 
 
 *Group 8, Big Data Analytics with Python, AIMS Rwanda: Sara Elshafie Ahmed, Brigitte Uwingeneye, Gloria Yeboah, Calvin Kiiza, Nadia Iradukunda Hirwa, Aiyelabegan Abdulraheem Kehinde.*
 
-**Live dashboard:** <https://nadiahirwa.github.io/District-weather-alerts/>, updated every morning.
+**Live dashboards**, updated every morning: the daily page <https://nadiahirwa.github.io/District-weather-alerts/> and the interactive app <https://wanda-weather-alerts.streamlit.app>.
 
 ## How it works
 
@@ -65,6 +65,15 @@ python -m district_weather --no-email     # everything except sending the email
 python -m district_weather --force        # run even if it already ran less than 6 hours ago
 pytest                                    # the tests (no internet needed)
 ```
+
+### What the daily email contains
+
+- the subject says how many districts are at risk in the next 3 days (or that none is);
+- three key numbers: the most rain in one day, the strongest gust and the wettest province;
+- the table of district-days at risk, sorted by date and then rain, with the reason in words ("heavy rain", "strong wind");
+- when no district is at risk, the 5 wettest district-days, so you see who is closest to the limit;
+- links to the two dashboards;
+- attached: the rain map (PNG) and today's tables `latest-alerts.csv` and `latest-forecast.csv` (open them in Excel).
 
 To send the email, copy `.env.example` to `.env` and put in a Gmail **app password** (not your normal password), then run `python -m district_weather`. Without `.env`, the script still works: it saves the email to `outputs/latest-email.html` instead of sending it.
 
@@ -159,7 +168,7 @@ settings.toml               the alert limits and API settings
 | Some values are missing | keeps them as empty and writes a warning in the log |
 | A chart, the map or the dashboard cannot be made | continues: each picture is tried on its own; the data is saved and the email is sent |
 | Gmail refuses the login | explains that a Gmail **app password** is needed |
-| The run fails for any reason | emails "today's forecast could NOT be made" with the reason, writes it in the log, and ends with exit code 1, so GitHub Actions shows a red cross ❌ and emails the repository owner |
+| The run fails for any reason | emails "today's forecast could NOT be made" with the reason, writes it in the log, and ends with exit code 1, so GitHub Actions shows a red cross and emails the repository owner |
 
 Every run is written, with the time, to **`outputs/logs/runs.log`**. The tests check each of these cases, including a real local server that answers "503 busy" twice before answering.
 
