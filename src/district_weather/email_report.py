@@ -42,9 +42,11 @@ def wettest_days(table, days_ahead, how_many=5):
     return soon.sort_values("rain_mm", ascending=False).head(how_many)
 
 
-def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None, table=None):
+def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None, table=None,
+                csv_files=()):
     """An email with a short table of the district-days at risk, sorted by date and rain.
-    If `table` (today's full forecast) is given, the email also gives three key numbers."""
+    If `table` (today's full forecast) is given, the email also gives three key numbers.
+    `csv_files` are today's tables (alerts and full forecast), attached so they open in Excel."""
     facts = key_numbers(table, days_ahead) if table is not None else []
     n_districts = at_risk["district"].nunique()
     if n_districts:
@@ -100,7 +102,8 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
         f"<div style='font-family:Arial;color:#1f2328'><h2 style='margin-bottom:4px'>{subject}</h2>"
         f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{facts_html}{table_html}"
         f"<p style='color:#6b7280;font-size:12px'>Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time). "
-        "Weather data by Open-Meteo.com (CC BY 4.0). The map of expected rain is attached.</p></div>"
+        "Weather data by Open-Meteo.com (CC BY 4.0). Attached: the map of expected rain and "
+        "today's tables (CSV, open them in Excel).</p></div>"
     )
 
     msg = EmailMessage()
@@ -113,6 +116,9 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
     msg.add_alternative(html, subtype="html")
     if map_path is not None and map_path.exists():
         msg.add_attachment(map_path.read_bytes(), maintype="image", subtype="png", filename=map_path.name)
+    for path in csv_files:
+        if path.exists():
+            msg.add_attachment(path.read_bytes(), maintype="text", subtype="csv", filename=path.name)
     return msg
 
 
