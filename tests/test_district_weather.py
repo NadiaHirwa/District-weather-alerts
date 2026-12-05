@@ -266,3 +266,39 @@ def test_email_tries_port_587_when_465_is_blocked(monkeypatch):
     msg = email_report.build_failure_email("test", RUN_TIME, "a@example.com", "b@example.com")
     email_report.send_email(msg, "password", "smtp.gmail.com", 465)
     assert sent == [587]
+
+
+# ---------- what the daily email contains ----------
+
+def test_email_gives_key_numbers_links_and_csv_files(tmp_path):
+    table = alerts.add_flags(forecast.to_table(ANSWER, POINTS, RUN_TIME), 30, 50)
+    at_risk = alerts.districts_at_risk(table, 3)
+    csv_file = tmp_path / "latest-alerts.csv"
+    at_risk.to_csv(csv_file, index=False)
+    links = {"dashboard": "https://example.com/page", "app": "https://example.com/app"}
+    msg = email_report.build_email(at_risk, RUN_TIME, 3, {"heavy_rain_mm": 30, "strong_gust_kmh": 50},
+                                   "a@example.com", "b@example.com", table=table, csv_files=[csv_file],
+                                   links=links)
+    text = msg.get_body(("plain",)).get_content()
+    assert "Most rain in one day: 42 mm in Rubavu" in text     # day 3, inside the 3-day window
+    assert "Strongest gust: 55 km/h in Huye" in text
+    assert "https://example.com/app" in text
+    assert "heavy rain" in msg.get_body(("html",)).get_content()
+    attached = [part.get_filename() for part in msg.iter_attachments()]
+    assert attached == ["latest-alerts.csv"]
+
+
+def test_email_without_risk_shows_the_wettest_days():
+    table = alerts.add_flags(forecast.to_table(ANSWER, POINTS, RUN_TIME), 100, 100)
+    msg = email_report.build_email(alerts.districts_at_risk(table, 3), RUN_TIME, 3,
+                                   {"heavy_rain_mm": 100, "strong_gust_kmh": 100},
+                                   "a@example.com", "b@example.com", table=table)
+    text = msg.get_body(("plain",)).get_content()
+    assert "No district is expected to reach the alert limits." in text
+    assert "Closest to the heavy-rain limit (100 mm):" in text
+    assert text.index("Rubavu (Western): 42 mm") < text.index("Rubavu (Western): 30 mm")  # most rain first
+
+
+def test_why_gives_the_reasons_in_words():
+    row = pd.Series({"heavy_rain": True, "strong_gust": True})
+    assert email_report.why(row) == "heavy rain, strong wind"
