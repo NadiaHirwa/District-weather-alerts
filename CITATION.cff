@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this project, please cite it as below."
 title: "District Weather Alerts for Rwanda"
-abstract: "A daily script that downloads the 7-day Open-Meteo forecast for Rwanda's 30 districts, flags heavy rain and strong gusts, keeps every forecast in Parquet, and emails the districts at risk."
+abstract: "A daily script that downloads the 7-day Open-Meteo forecast for Rwanda's 30 districts, flags heavy rain and strong gusts, keeps every forecast in Parquet, emails the districts at risk, and shows them on two dashboards."
 authors:
   - name: "Sara Elshafie Ahmed"
   - name: "Brigitte Uwingeneye"
@@ -18,3 +18,4 @@ keywords:
   - Open-Meteo
 license: MIT
 repository-code: "https://github.com/NadiaHirwa/District-weather-alerts"
+url: "https://wanda-weather-alerts.streamlit.app"
