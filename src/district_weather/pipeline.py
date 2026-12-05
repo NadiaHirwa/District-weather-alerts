@@ -54,6 +54,9 @@ def run(run_time, send):
     table = alerts.add_flags(table, limits["heavy_rain_mm"], limits["strong_gust_kmh"])
     at_risk = alerts.districts_at_risk(table, limits["days_ahead"])
     log.info("3. %d district(s) at risk in the next %d days", at_risk["district"].nunique(), limits["days_ahead"])
+    wettest = email_report.wettest_days(table, limits["days_ahead"], how_many=1).iloc[0]
+    log.info("   Most rain expected: %.0f mm in %s on %s", wettest["rain_mm"], wettest["district"],
+             f"{wettest['forecast_date']:%a %d %b}")
 
     # 4. keep every run
     total_rows = store.add_to_history(table)
