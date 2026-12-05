@@ -10,7 +10,7 @@ district shapes). It never calls the weather API and never changes the saved dat
 import plotly.graph_objects as go
 import streamlit as st
 
-from district_weather import app_data
+from district_weather import app_data, email_report
 
 # ---------- colours (the same everywhere on the page) ----------
 PROVINCE_COLOURS = {
@@ -36,7 +36,7 @@ SOURCE_LINE = ("Weather data by [Open-Meteo.com](https://open-meteo.com) (CC BY 
                "District boundaries: [geoBoundaries](https://www.geoboundaries.org) · "
                "Official forecasts: [Meteo Rwanda](https://www.meteorwanda.gov.rw)")
 
-st.set_page_config(page_title="District Weather Alerts for Rwanda", page_icon="🌧", layout="wide")
+st.set_page_config(page_title="District Weather Alerts for Rwanda", layout="wide")
 
 
 # ---------- loading (kept in memory for 1 hour, so the page is fast) ----------
@@ -172,8 +172,8 @@ numbers = app_data.key_numbers(shown)
 tiles = st.columns(4)
 with tiles[0], st.container(border=True):
     n = numbers["districts_at_risk"]
-    sign = "⚠" if n else "✅"
-    st.metric("Districts at risk", f"{sign} {n} / {numbers['districts_shown']}")
+    sign = "⚠ " if n else ""        # the warning sign only when some district is at risk
+    st.metric("Districts at risk", f"{sign}{n} / {numbers['districts_shown']}")
     st.caption(period)
 with tiles[1], st.container(border=True):
     st.metric("Most rain in one day", f"{numbers['wettest_mm']:.0f} mm")
@@ -244,11 +244,10 @@ st.subheader(f"Districts at risk, {period}")
 st.markdown(rule)
 at_risk = app_data.alert_list(shown)
 if at_risk.empty:
-    st.success("✅ No district reaches the alert limits on these days.")
+    st.success("No district reaches the alert limits on these days.")
 else:
-    why = at_risk["heavy_rain"].map({True: "🌧 heavy rain", False: ""}) + " " + \
-        at_risk["strong_gust"].map({True: "💨 strong wind", False: ""})
-    alert_table = (at_risk.assign(why=why.str.strip(), day=at_risk["forecast_date"].dt.strftime("%a %d %b"))
+    why = at_risk.apply(email_report.why, axis=1)   # same words as the email: "heavy rain, strong wind"
+    alert_table = (at_risk.assign(why=why, day=at_risk["forecast_date"].dt.strftime("%a %d %b"))
                    [["day", "district", "province", "rain_mm", "rain_chance_pct", "gust_max_kmh", "why"]]
                    .rename(columns={"day": "Day", "district": "District", "province": "Province",
                                     "rain_mm": "Rain (mm)", "rain_chance_pct": "Chance of rain (%)",
