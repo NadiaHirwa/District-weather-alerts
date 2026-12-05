@@ -83,7 +83,8 @@ def run(run_time, send):
     mail = email_settings()
     sender = mail["EMAIL_FROM"] if mail else "not-set@example.com"
     receivers = mail["EMAIL_TO"] if mail else "not-set@example.com"
-    msg = email_report.build_email(at_risk, run_time, limits["days_ahead"], limits, sender, receivers, map_path)
+    msg = email_report.build_email(at_risk, run_time, limits["days_ahead"], limits, sender, receivers, map_path,
+                                   table=table)
     (OUTPUTS_DIR / "latest-email.html").write_text(msg.get_body(("html",)).get_content(), encoding="utf-8")
 
     if not send:

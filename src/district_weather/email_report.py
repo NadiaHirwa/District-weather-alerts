@@ -17,8 +17,27 @@ def why(row):
     return ", ".join(reasons)
 
 
-def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None):
-    """An email with a short table of the district-days at risk, sorted by date and rain."""
+def key_numbers(table, days_ahead):
+    """Three short facts about the next days, the same as on the dashboard:
+    the most rain in one day, the strongest gust and the wettest province."""
+    first_days = sorted(table["forecast_date"].unique())[:days_ahead]
+    soon = table[table["forecast_date"].isin(first_days)]
+    wettest = soon.loc[soon["rain_mm"].idxmax()]
+    windiest = soon.loc[soon["gust_max_kmh"].idxmax()]
+    province_rain = soon.groupby("province")["rain_mm"].mean().sort_values(ascending=False)
+    return [
+        f"Most rain in one day: {wettest['rain_mm']:.0f} mm in {wettest['district']} "
+        f"on {wettest['forecast_date']:%a %d %b}",
+        f"Strongest gust: {windiest['gust_max_kmh']:.0f} km/h in {windiest['district']} "
+        f"on {windiest['forecast_date']:%a %d %b}",
+        f"Wettest province: {province_rain.index[0]} ({province_rain.iloc[0]:.1f} mm a day per district)",
+    ]
+
+
+def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None, table=None):
+    """An email with a short table of the district-days at risk, sorted by date and rain.
+    If `table` (today's full forecast) is given, the email also gives three key numbers."""
+    facts = key_numbers(table, days_ahead) if table is not None else []
     n_districts = at_risk["district"].nunique()
     if n_districts:
         subject = f"Weather alert {run_time:%d %b %Y}: {n_districts} district(s) at risk in the next {days_ahead} days"
@@ -30,6 +49,8 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
 
     # plain text version (for email apps that do not show HTML)
     lines = [subject, "", rule, ""]
+    if facts:
+        lines += [f"- {fact}" for fact in facts] + [""]
     for _, r in at_risk.iterrows():
         lines.append(f"{r.forecast_date:%a %d %b}  {r.district} ({r.province}): "
                      f"{r.rain_mm:.0f} mm, chance {r.rain_chance_pct:.0f}%, gusts {r.gust_max_kmh:.0f} km/h")
@@ -52,9 +73,13 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
         )
     else:
         table_html = "<p><b>No district is expected to reach the alert limits.</b></p>"
+    facts_html = ""
+    if facts:
+        items = "".join(f"<li>{fact}</li>" for fact in facts)
+        facts_html = f"<p style='margin-bottom:4px'><b>In the next {days_ahead} days</b></p><ul style='margin-top:0'>{items}</ul>"
     html = (
         f"<div style='font-family:Arial;color:#1f2328'><h2 style='margin-bottom:4px'>{subject}</h2>"
-        f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{table_html}"
+        f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{facts_html}{table_html}"
         f"<p style='color:#6b7280;font-size:12px'>Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time). "
         "Weather data by Open-Meteo.com (CC BY 4.0). The map of expected rain is attached.</p></div>"
     )
