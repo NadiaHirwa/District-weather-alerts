@@ -18,3 +18,8 @@ user_agent = "district-weather-alerts/1.0 (AIMS Rwanda student project; hirwanad
 [email]
 smtp_host = "smtp.gmail.com"
 smtp_port = 465
+
+[links]
+# shown at the bottom of the daily email
+dashboard = "https://nadiahirwa.github.io/District-weather-alerts/"   # daily page (GitHub Pages)
+app = "https://wanda-weather-alerts.streamlit.app"                   # interactive dashboard (Streamlit)

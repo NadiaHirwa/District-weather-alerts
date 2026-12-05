@@ -43,10 +43,11 @@ def wettest_days(table, days_ahead, how_many=5):
 
 
 def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_path=None, table=None,
-                csv_files=()):
+                csv_files=(), links=None):
     """An email with a short table of the district-days at risk, sorted by date and rain.
     If `table` (today's full forecast) is given, the email also gives three key numbers.
-    `csv_files` are today's tables (alerts and full forecast), attached so they open in Excel."""
+    `csv_files` are today's tables (alerts and full forecast), attached so they open in Excel.
+    `links` (from settings.toml) adds links to the two dashboards at the bottom."""
     facts = key_numbers(table, days_ahead) if table is not None else []
     n_districts = at_risk["district"].nunique()
     if n_districts:
@@ -98,9 +99,13 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
     if facts:
         items = "".join(f"<li>{fact}</li>" for fact in facts)
         facts_html = f"<p style='margin-bottom:4px'><b>In the next {days_ahead} days</b></p><ul style='margin-top:0'>{items}</ul>"
+    links_html = ""
+    if links:
+        links_html = (f"<p>See all districts and days: <a href='{links['dashboard']}'>daily page</a> · "
+                      f"<a href='{links['app']}'>interactive dashboard</a></p>")
     html = (
         f"<div style='font-family:Arial;color:#1f2328'><h2 style='margin-bottom:4px'>{subject}</h2>"
-        f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{facts_html}{table_html}"
+        f"<p style='color:#6b7280;margin-top:0'>{rule}</p>{facts_html}{table_html}{links_html}"
         f"<p style='color:#6b7280;font-size:12px'>Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time). "
         "Weather data by Open-Meteo.com (CC BY 4.0). Attached: the map of expected rain and "
         "today's tables (CSV, open them in Excel).</p></div>"
@@ -110,6 +115,8 @@ def build_email(at_risk, run_time, days_ahead, limits, sender, receivers, map_pa
     msg["Subject"] = subject
     msg["From"] = sender
     msg["To"] = receivers
+    if links:
+        lines += ["", f"Daily page: {links['dashboard']}", f"Interactive dashboard: {links['app']}"]
     lines += ["", f"Forecast made {run_time:%d %b %Y at %H:%M} (Kigali time).",
               "Weather data by Open-Meteo.com (CC BY 4.0)."]
     msg.set_content("\n".join(lines))
