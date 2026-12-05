@@ -1,0 +1,8 @@
+# Look of the Streamlit dashboard (src/district_weather/app.py).
+# Dark blue for buttons, sliders and selected filters, because red is kept for "at risk" only.
+[theme]
+base = "light"
+primaryColor = "#0b3d7a"
+
+[browser]
+gatherUsageStats = false

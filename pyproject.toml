@@ -31,6 +31,8 @@ dependencies = [
 	"geopandas>=0.14",
 	"matplotlib>=3.8",
 	"python-dotenv>=1.0",
+	"streamlit>=1.51",
+	"plotly>=5.20",
 ]
 
 [project.optional-dependencies]

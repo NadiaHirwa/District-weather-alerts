@@ -33,6 +33,8 @@ Open-Meteo forecast API ◄── ONE request with 30 coordinates ──► raw 
 | The dashboard web page | `dashboard.py` |
 | Write and send the email | `email_report.py` |
 | Run all the steps in order | `pipeline.py` |
+| Prepare the data for the interactive dashboard | `app_data.py` |
+| The interactive dashboard (Streamlit) | `app.py` |
 
 ## What is kept for each district and day
 
@@ -67,6 +69,34 @@ pytest                                    # the tests (no internet needed)
 To send the email, copy `.env.example` to `.env` and put in a Gmail **app password** (not your normal password), then run `python -m district_weather`. Without `.env`, the script still works: it saves the email to `outputs/latest-email.html` instead of sending it.
 
 The first run also downloads the district shapes from geoBoundaries and saves the 30 district centres to `data/derived-datasets/district-points.csv`. Later runs reuse them.
+
+## Dashboard
+
+An interactive dashboard (Streamlit) lets a district disaster officer explore the forecasts: pick a forecast run, the days, the provinces and a district, try other alert limits ("what-if", only on the page, never in the saved data or the email), and choose what the map colours.
+
+The page shows four key numbers, a map of the 30 districts (districts at risk get a red outline and a ⚠ label), the list of districts at risk with a **Download CSV** button, and five tabs: *District* (7 days of rain, temperature and gusts), *Provinces*, *All districts* (rain heat-map), *Forecast changes* (how the forecast for the same day changed from one morning to the next) and *About*.
+
+It only **reads** `outputs/forecasts.parquet` and the district shapes. It never calls the weather API.
+
+### Run it on your computer
+
+```bash
+pip install -r requirements.txt
+python -m district_weather --no-email      # only if outputs/forecasts.parquet does not exist yet
+streamlit run src/district_weather/app.py  # opens http://localhost:8501
+```
+
+### Put it online (Streamlit Community Cloud, free)
+
+1. Go to [share.streamlit.io](https://share.streamlit.io) and **sign in with GitHub**.
+2. Click **Create app** → **Deploy a public app from GitHub**.
+3. Repository: `NadiaHirwa/District-weather-alerts`, branch: `main`, main file path: `src/district_weather/app.py`.
+4. Under **Advanced settings**, choose **Python 3.12**. No secrets are needed.
+5. Click **Deploy**. After a few minutes you get a link to share.
+
+`requirements.txt` ends with `-e .`, so Streamlit Cloud also installs our own package. The colours are in `.streamlit/config.toml`.
+
+**It updates by itself.** Every morning GitHub Actions saves the new forecast in the repository; Streamlit Cloud notices the change and loads it (the page keeps data in memory for at most 1 hour).
 
 ## Settings
 
@@ -105,6 +135,7 @@ outputs/                    forecasts.parquet (all runs), latest-forecast.csv, l
 outputs/figures/            rain-map.png, rain-7-days.png, rain-by-province.png,
                             districts-at-risk-per-day.png, temperature-range.png
 outputs/site/index.html     the dashboard page (open it in a browser, or online via GitHub Pages)
+.streamlit/config.toml      colours of the interactive Streamlit dashboard
 src/district_weather/       the code
 tests/                      tests with a fake forecast (no internet needed)
 settings.toml               the alert limits and API settings
