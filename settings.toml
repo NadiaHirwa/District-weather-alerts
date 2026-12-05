@@ -13,7 +13,7 @@ timezone = "Africa/Kigali"
 timeout_seconds = 60          # give up on one try if Open-Meteo has not answered after 60 seconds
 retries = 5                   # retry temporary errors up to 5 times, waiting about 1, 2, 4, 8, 16 s
 min_hours_between_runs = 6    # do not ask Open-Meteo again if we already did less than 6 hours ago
-user_agent = "district-weather-alerts/1.0 (AIMS Rwanda student project; hirwanadia2003@gmail.com)"
+user_agent = "district-weather-alerts/1.0 (AIMS Rwanda student project; irahirnad22@gmail.com)"
 
 [email]
 smtp_host = "smtp.gmail.com"
