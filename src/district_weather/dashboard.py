@@ -90,7 +90,7 @@ def build_dashboard(table, at_risk, run_time, limits):
         alert_table = ("<table><tr><th>Day</th><th>District</th><th>Province</th><th class='num'>Rain (mm)</th>"
                        f"<th class='num'>Chance</th><th class='num'>Gusts (km/h)</th><th>Why</th></tr>{rows}</table>")
     else:
-        alert_table = "<p>✅ No district is expected to reach the alert limits.</p>"
+        alert_table = "<p><b>No district is expected to reach the alert limits.</b></p>"
 
     # every district: rain on each of the next days
     rain = soon.pivot_table(index=["province", "district"], columns="forecast_date", values="rain_mm")
