@@ -99,3 +99,14 @@ src/*/_version.py
 
 # pytest
 .pytest_cache/
+
+# Streamlit secrets (never on GitHub; use the app's settings on share.streamlit.io instead)
+.streamlit/secrets.toml
+
+# LaTeX build files (if the slides are ever built inside the project)
+*.aux
+*.nav
+*.snm
+*.toc
+*.vrb
+*.out
