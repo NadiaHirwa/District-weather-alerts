@@ -1,1 +1,2 @@
 forecast_date,district,province,rain_mm,rain_chance_pct,gust_max_kmh,heavy_rain,strong_gust
+2026-12-08,Nyamasheke,Western,32.4,100,26.6,True,False
