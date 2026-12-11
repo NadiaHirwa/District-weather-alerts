@@ -1,3 +1,3 @@
 forecast_date,district,province,rain_mm,rain_chance_pct,gust_max_kmh,heavy_rain,strong_gust
-2026-12-10,Rusizi,Western,40.0,100,29.2,True,False
-2026-12-10,Nyamasheke,Western,34.9,97,29.5,True,False
+2026-12-13,Rubavu,Western,38.2,65,27.0,True,False
+2026-12-13,Rutsiro,Western,37.0,100,26.3,True,False
